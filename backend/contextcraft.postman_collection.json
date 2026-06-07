@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "ContextCraft API",
+    "description": "All ContextCraft backend routes. Set the `baseUrl` and `token` collection variables. `token` is a Clerk session JWT (copy from the app's network requests or Clerk dashboard).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "documentId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "reportToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "noauth" },
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Setup user (onboarding)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"learningGoal\": \"Understand machine learning fundamentals\",\n  \"topics\": [\"Programming\", \"Math\"],\n  \"learningStyle\": \"deep_dives\",\n  \"dailyGoalMinutes\": 30\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/setup", "host": ["{{baseUrl}}"], "path": ["api", "users", "setup"] }
+          }
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/users/me", "host": ["{{baseUrl}}"], "path": ["api", "users", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Upload file",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [] },
+                { "key": "title", "value": "Intro to Neural Networks", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/documents/upload", "host": ["{{baseUrl}}"], "path": ["api", "documents", "upload"] }
+          }
+        },
+        {
+          "name": "Upload from URL",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://en.wikipedia.org/wiki/Photosynthesis\",\n  \"title\": \"Photosynthesis\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/documents/upload-url", "host": ["{{baseUrl}}"], "path": ["api", "documents", "upload-url"] }
+          }
+        },
+        {
+          "name": "List documents",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/documents", "host": ["{{baseUrl}}"], "path": ["api", "documents"] }
+          }
+        },
+        {
+          "name": "Delete document",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/documents/{{documentId}}", "host": ["{{baseUrl}}"], "path": ["api", "documents", "{{documentId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Start session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"{{documentId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/sessions/start", "host": ["{{baseUrl}}"], "path": ["api", "sessions", "start"] }
+          }
+        },
+        {
+          "name": "List recent sessions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions?limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions"],
+              "query": [{ "key": "limit", "value": "5" }]
+            }
+          }
+        },
+        {
+          "name": "Get session messages",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/sessions/{{sessionId}}/messages", "host": ["{{baseUrl}}"], "path": ["api", "sessions", "{{sessionId}}", "messages"] }
+          }
+        },
+        {
+          "name": "End session",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/sessions/{{sessionId}}/end", "host": ["{{baseUrl}}"], "path": ["api", "sessions", "{{sessionId}}", "end"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Stats",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["api", "dashboard", "stats"] } }
+        },
+        {
+          "name": "Knowledge graph",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/dashboard/knowledge-graph", "host": ["{{baseUrl}}"], "path": ["api", "dashboard", "knowledge-graph"] } }
+        },
+        {
+          "name": "Weak concepts",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/dashboard/weak-concepts", "host": ["{{baseUrl}}"], "path": ["api", "dashboard", "weak-concepts"] } }
+        }
+      ]
+    },
+    {
+      "name": "Progress",
+      "item": [
+        {
+          "name": "Score over time",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/progress/score-over-time?range=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "progress", "score-over-time"],
+              "query": [{ "key": "range", "value": "all" }]
+            }
+          }
+        },
+        {
+          "name": "Bloom radar",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/progress/bloom-radar", "host": ["{{baseUrl}}"], "path": ["api", "progress", "bloom-radar"] } }
+        },
+        {
+          "name": "By document",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/progress/by-document", "host": ["{{baseUrl}}"], "path": ["api", "progress", "by-document"] } }
+        },
+        {
+          "name": "Heatmap",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/progress/heatmap?weeks=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "progress", "heatmap"],
+              "query": [{ "key": "weeks", "value": "12" }]
+            }
+          }
+        },
+        {
+          "name": "Streak",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/progress/streak", "host": ["{{baseUrl}}"], "path": ["api", "progress", "streak"] } }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Create report",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"displayName\": \"Ada Lovelace\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/reports", "host": ["{{baseUrl}}"], "path": ["api", "reports"] }
+          }
+        },
+        {
+          "name": "Get report (public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{baseUrl}}/api/reports/{{reportToken}}", "host": ["{{baseUrl}}"], "path": ["api", "reports", "{{reportToken}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gamification",
+      "item": [
+        {
+          "name": "Check (post-session)",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/api/gamification/check", "host": ["{{baseUrl}}"], "path": ["api", "gamification", "check"] } }
+        },
+        {
+          "name": "Profile",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/gamification/profile", "host": ["{{baseUrl}}"], "path": ["api", "gamification", "profile"] } }
+        }
+      ]
+    }
+  ]
+}

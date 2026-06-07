@@ -1,0 +1,139 @@
+// ContextCraft Prisma schema — mirrors the FastAPI/SQLAlchemy backend models.
+// The backend owns migrations (Alembic); this schema is provided for
+// type-safe client generation and tooling on the frontend side.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(uuid())
+  clerkUserId      String   @unique @map("clerk_user_id")
+  email            String?
+  learningGoal     String   @default("") @map("learning_goal")
+  topics           Json
+  learningStyle    String?  @map("learning_style")
+  dailyGoalMinutes Int      @default(30) @map("daily_goal_minutes")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Document {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  title       String
+  fileType    String   @map("file_type")
+  sourceUrl   String?  @map("source_url")
+  s3Url       String?  @map("s3_url")
+  status      String   @default("processing")
+  step        String?
+  error       String?
+  pageCount   Int?     @map("page_count")
+  chunkCount  Int      @default(0) @map("chunk_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  chunks DocumentChunk[]
+
+  @@index([userId])
+  @@map("documents")
+}
+
+model DocumentChunk {
+  id          String  @id @default(uuid())
+  documentId  String  @map("document_id")
+  chunkIndex  Int     @map("chunk_index")
+  text        String
+  embeddingId String? @map("embedding_id")
+
+  document Document @relation(fields: [documentId], references: [id])
+
+  @@index([documentId])
+  @@map("document_chunks")
+}
+
+model Session {
+  id                String    @id @default(uuid())
+  userId            String    @map("user_id")
+  documentId        String    @map("document_id")
+  conceptMap        Json      @map("concept_map")
+  totalQuestions    Int       @default(0) @map("total_questions")
+  avgScore          Float     @default(0) @map("avg_score")
+  bloomLevelReached Int       @default(1) @map("bloom_level_reached")
+  startedAt         DateTime  @default(now()) @map("started_at")
+  endedAt           DateTime? @map("ended_at")
+
+  messages SessionMessage[]
+
+  @@index([userId])
+  @@index([documentId])
+  @@map("sessions")
+}
+
+model SessionMessage {
+  id         String   @id @default(uuid())
+  sessionId  String   @map("session_id")
+  role       String
+  content    String
+  evaluation Json?
+  bloomLevel Int?     @map("bloom_level")
+  timestamp  DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id])
+
+  @@index([sessionId])
+  @@map("session_messages")
+}
+
+model UserConceptScore {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  concept     String
+  documentId  String?  @map("document_id")
+  score       Float    @default(0)
+  lastUpdated DateTime @updatedAt @map("last_updated")
+
+  @@index([userId])
+  @@index([documentId])
+  @@map("user_concept_scores")
+}
+
+model Report {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  userId    String    @map("user_id")
+  payload   Json
+  createdAt DateTime  @default(now()) @map("created_at")
+  expiresAt DateTime? @map("expires_at")
+
+  @@index([userId])
+  @@map("reports")
+}
+
+model UserGamification {
+  userId        String   @id @map("user_id")
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  currentStreak Int      @default(0) @map("current_streak")
+  longestStreak Int      @default(0) @map("longest_streak")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("user_gamification")
+}
+
+model UserBadge {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  badgeId    String   @map("badge_id")
+  unlockedAt DateTime @default(now()) @map("unlocked_at")
+
+  @@index([userId])
+  @@map("user_badges")
+}
